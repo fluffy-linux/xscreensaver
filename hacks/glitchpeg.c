@@ -21,7 +21,13 @@
 # include <X11/Intrinsic.h>   /* for XtInputId, etc */
 #endif
 
+#include <errno.h>
+#include <spawn.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+extern char **environ;
 
 struct state {
   Display *dpy;
@@ -35,6 +41,7 @@ struct state {
   unsigned char *image_data; unsigned long image_size;
   XtInputId pipe_id;
   FILE *pipe;
+  pid_t pid;
   Bool button_down_p;
 };
 
@@ -160,46 +167,37 @@ draw_image (Display *dpy, Window window, Visual *v, GC gc,
 }
 
 
-# define BACKSLASH(c) \
-  (! ((c >= 'a' && c <= 'z') || \
-      (c >= 'A' && c <= 'Z') || \
-      (c >= '0' && c <= '9') || \
-      c == '.' || c == '_' || c == '-' || c == '+' || c == '/'))
-
 /* Gets the name of an image file to load by running xscreensaver-getimage-file
-   at the end of a pipe.  This can be very slow!
-   Duplicated from utils/grabclient.c
+   at the end of a pipe.  This can be very slow!  It is run without a shell,
+   which might change $PATH.
  */
-static FILE *
-open_image_name_pipe (void)
+static void
+open_image_name_pipe (struct state *st)
 {
-  char *s;
-  FILE *pipe;
+  char *av[] = { "xscreensaver-getimage-file", "--name", "--absolute", 0 };
+  posix_spawn_file_actions_t fa;
+  int fds[2];
+  int err;
 
-  /* /bin/sh on OS X 10.10 wipes out the PATH. */
-  const char *path = getenv("PATH");
-  char *cmd = s = malloc (strlen(path) * 2 + 100);
-  strcpy (s, "/bin/sh -c 'export PATH=");
-  s += strlen (s);
-  while (*path) {
-    char c = *path++;
-    if (BACKSLASH(c)) *s++ = '\\';
-    *s++ = c;
-  }
-  strcpy (s, "; ");
-  s += strlen (s);
+  if (pipe (fds))
+    {
+      fprintf (stderr, "%s: pipe: %s\n", progname, strerror (errno));
+      exit (1);
+    }
 
-  strcpy (s, "xscreensaver-getimage-file --name --absolute");
-  s += strlen (s);
-
-  strcpy (s, "'");
-  s += strlen (s);
-
-  *s = 0;
-
-  pipe = popen (cmd, "r");
-  free (cmd);
-  return pipe;
+  posix_spawn_file_actions_init (&fa);
+  posix_spawn_file_actions_addclose (&fa, fds[0]);
+  posix_spawn_file_actions_adddup2 (&fa, fds[1], STDOUT_FILENO);
+  posix_spawn_file_actions_addclose (&fa, fds[1]);
+  err = posix_spawnp (&st->pid, av[0], &fa, 0, av, environ);
+  posix_spawn_file_actions_destroy (&fa);
+  close (fds[1]);
+  if (err)
+    {
+      fprintf (stderr, "%s: %s: %s\n", progname, av[0], strerror (err));
+      exit (1);
+    }
+  st->pipe = fdopen (fds[0], "r");
 }
 
 
@@ -223,7 +221,8 @@ xscreensaver_getimage_file_cb (XtPointer closure, int *source, XtInputId *id)
 
   *buf = 0;
   result = fgets (buf, sizeof(buf)-1, st->pipe);
-  pclose (st->pipe);
+  fclose (st->pipe);
+  waitpid (st->pid, 0, 0);
   st->pipe = 0;
   XtRemoveInput (st->pipe_id);
   st->pipe_id = 0;
@@ -324,7 +323,7 @@ glitchpeg_draw (Display *dpy, Window window, void *closure)
       !st->pipe)
     {
       /* Time to reload */
-      st->pipe = open_image_name_pipe();
+      open_image_name_pipe (st);
       st->pipe_id =
         XtAppAddInput (XtDisplayToApplicationContext (dpy), 
                        fileno (st->pipe),
