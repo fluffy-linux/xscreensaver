@@ -101,7 +101,7 @@
 !@NOGNOME@*manualCommand: lxterminal -T '%s manual' \
 !@NOGNOME@		    -e /bin/sh -c 'man "%s" ; read foo'
 @NOGNOME@*manualCommand: xdg-open man:%s || \
-@NOGNOME@		    x-terminal-emulator -e /bin/sh -c 'man "%s"'
+@NOGNOME@		    x-terminal-emulator -e /sw/bash/bin/sh -c 'man "%s"'
 
 
 ! The strftime(3) format string for printing the time on the password dialog.
@@ -128,7 +128,7 @@
 XScreenSaver.pointerHysteresis:		10
 
 ! Change this at your peril:
-XScreenSaver.bourneShell:		/bin/sh
+XScreenSaver.bourneShell:		/sw/bash/bin/sh
 
 
 !=============================================================================

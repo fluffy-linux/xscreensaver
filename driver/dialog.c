@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include <paths.h>
 #include <time.h>
 #include <sys/time.h>
 #include <pwd.h>
@@ -2337,7 +2338,7 @@ handle_button (window_state *ws, XEvent *xev, line_button_state *bs)
         {
           int ac = 0;
           char *av[10];
-          av[ac++] = "/bin/sh";
+          av[ac++] = _PATH_BSHELL;
           av[ac++] = "-c";
           av[ac++] = bs->cmd;
           av[ac]   = 0;

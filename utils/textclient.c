@@ -35,6 +35,7 @@
 #endif
 
 #include <stdio.h>
+#include <paths.h>
 
 #include <signal.h>
 #include <sys/wait.h>
@@ -138,7 +139,7 @@ selftest (void)
 
     case 0:					/* child */
       {
-        char * const av[] = { "/bin/sh", "-c", "true", 0 };
+        char * const av[] = { _PATH_BSHELL, "-c", "true", 0 };
         execvp (av[0], av);
         exit (1);  /* exits child fork */
         break;
@@ -350,7 +351,7 @@ launch_text_generator (text_data *d)
           /* This is the child fork. */
           char *av[10];
           int i = 0;
-          av[i++] = "/bin/sh";
+          av[i++] = _PATH_BSHELL;
           av[i++] = "-c";
           av[i++] = cmd;
           av[i] = 0;

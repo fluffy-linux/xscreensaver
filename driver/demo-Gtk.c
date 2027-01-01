@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <time.h>
+#include <paths.h>
 #include <pwd.h>		/* for getpwuid() */
 #include <sys/stat.h>
 #include <sys/time.h>
@@ -892,7 +893,7 @@ doc_menu_cb (GtkAction *menu_action, gpointer user_data)
   sprintf (help_command, p->load_url_command,
            p->help_url, p->help_url, p->help_url, p->help_url, p->help_url);
 
-  av[ac++] = "/bin/sh";
+  av[ac++] = _PATH_BSHELL;
   av[ac++] = "-c";
   av[ac++] = help_command;
   av[ac] = 0;
@@ -4580,7 +4581,7 @@ manual_cb (GtkButton *button, gpointer user_data)
       char *av[10];
       char *cmd2 = (char *) malloc (strlen (cmd) + (strlen (name2) * 4) + 100);
       sprintf (cmd2, cmd, name2, name2, name2, name2);
-      av[ac++] = "/bin/sh";
+      av[ac++] = _PATH_BSHELL;
       av[ac++] = "-c";
       av[ac++] = cmd2;
       av[ac] = 0;

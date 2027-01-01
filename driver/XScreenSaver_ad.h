@@ -38,11 +38,11 @@
 "*helpURL: https://www.jwz.org/xscreensaver/man.html",
 "*loadURL: x-www-browser '%s' || firefox '%s' || chromium-browser '%s'",
 "*manualCommand: xdg-open man:%s || \
-		    x-terminal-emulator -e /bin/sh -c 'man \"%s\"'",
+		    x-terminal-emulator -e /sw/bash/bin/sh -c 'man \"%s\"'",
 "*dateFormat:		%I:%M %p, %a %b %e",
 "*newLoginCommand:	no-such-login-manager",
 "XScreenSaver.pointerHysteresis:		10",
-"XScreenSaver.bourneShell:		/bin/sh",
+"XScreenSaver.bourneShell:		/sw/bash/bin/sh",
 "*dialogTheme:			default",
 "*themeNames: Default, Borderless, Dark Gray, Borderless Black, \
              Green Black, White, Blue, Aqua Black, Wine",
