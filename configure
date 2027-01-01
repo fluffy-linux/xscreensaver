@@ -707,6 +707,7 @@ GL_LIBS
 PTY_LIBS
 HACK_LIBS
 JPEG_LIBS
+PIXBUF_LIBS
 PNG_LIBS
 XML_LIBS
 GTK_LIBS
@@ -18951,7 +18952,7 @@ fi
 
   if test "$have_gdk_pixbuf" = yes; then
     INCLUDES="$INCLUDES $ac_gdk_pixbuf_config_cflags"
-    PNG_LIBS="$ac_gdk_pixbuf_config_libs"
+    PIXBUF_LIBS="$ac_gdk_pixbuf_config_libs"
     printf "%s\n" "#define HAVE_GDK_PIXBUF 1" >>confdefs.h
 
   else

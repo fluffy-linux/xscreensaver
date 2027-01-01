@@ -10,12 +10,27 @@
  * implied warranty.
  */
 
+#ifdef XIMAGE_LIBRARY
+# define progname ximage_progname
+#endif
+
 #include "screenhackI.h"
 #include "ximage-loader.h"
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+
+/* The hacks' own pictures are PNG, which libpng reads.  For a file of another
+   kind there is a library, this file compiled with XIMAGE_LIBRARY, which reads
+   it with GDK-Pixbuf.  It is opened then, and needn't be installed.
+ */
+#ifdef XIMAGE_LIBRARY
+const char *progname = "xscreensaver";
+#else
+# undef HAVE_GDK_PIXBUF
+# include <dlfcn.h>
+#endif
 
 #if defined(HAVE_GDK_PIXBUF) || defined(HAVE_COCOA) || defined(HAVE_ANDROID)
 # undef HAVE_LIBPNG
@@ -273,6 +288,36 @@ png_reader_fn (png_structp png_ptr, png_bytep buf, png_size_t siz)
 }
 
 
+/* An ELF note names it, for what reads which libraries a program uses:
+   https://uapi-group.org/specifications/specs/elf_dlopen_metadata/
+ */
+# define PIXBUF_LIBRARY "libxscreensaver-pixbuf.so"
+# define PIXBUF_NOTE "[{\"feature\":\"pixbuf\",\"description\":\"Picture files " \
+                     "other than PNG\",\"priority\":\"suggested\"," \
+                     "\"soname\":[\"" PIXBUF_LIBRARY "\"]}]"
+
+__attribute__((used, section(".note.dlopen"), aligned(4)))
+static const struct {
+  unsigned int namesz, descsz, type;
+  char name[4];
+  char desc[(sizeof(PIXBUF_NOTE) + 3) / 4 * 4];
+} pixbuf_note = { 4, sizeof(PIXBUF_NOTE), 0x407c0c0a, "FDO", PIXBUF_NOTE };
+
+static XImage *
+pixbuf_ximage (Display *dpy, Visual *visual, const char *filename)
+{
+  void *library = dlopen (PIXBUF_LIBRARY, RTLD_NOW);
+  XImage *(*load) (Display *, Visual *, const char *) =
+    library ? dlsym (library, "ximage_library_load") : 0;
+  if (!load)
+    {
+      fprintf (stderr, "%s: %s isn't PNG: %s\n", progname, filename, dlerror());
+      return 0;
+    }
+  return load (dpy, visual, filename);
+}
+
+
 /* Loads the image to an XImage, RGBA -- libpng version.
  */
 static XImage *
@@ -321,6 +366,17 @@ make_ximage (Display *dpy, Visual *visual,
           fprintf (stderr, "%s: unable to read %s\n", progname, filename);
           return 0;
         }
+      {
+        png_byte sig[8] = { 0, };
+        size_t n = fread (sig, 1, sizeof(sig), fp);
+        if (png_sig_cmp (sig, 0, n))
+          {
+            fclose (fp);
+            png_destroy_read_struct (&png_ptr, &info_ptr, &end_info);
+            return pixbuf_ximage (dpy, visual, filename);
+          }
+        rewind (fp);
+      }
       png_init_io (png_ptr, fp);
     }
   else
@@ -676,3 +732,11 @@ file_to_ximage (Display *dpy, Visual *visual, const char *filename)
   flip_ximage (ximage);
   return ximage;
 }
+
+#ifdef XIMAGE_LIBRARY
+XImage *
+ximage_library_load (Display *dpy, Visual *visual, const char *filename)
+{
+  return make_ximage (dpy, visual, filename, 0, 0);
+}
+#endif

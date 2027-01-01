@@ -18,6 +18,7 @@ datarootdir	= @datarootdir@
 datadir		= @datadir@
 mandir		= @mandir@
 libexecdir	= @libexecdir@
+libdir		= $(exec_prefix)/lib
 mansuffix	= 6
 manNdir		= $(mandir)/man$(mansuffix)
 
@@ -60,6 +61,7 @@ HACK_PRE	= $(LIBS) $(X_LIBS)
 HACK_POST     = $(X_PRE_LIBS) $(XFT_LIBS) -lXt -lX11 -lXext $(X_EXTRA_LIBS) -lm
 HACK_LIBS	= $(HACK_PRE) @FFMPEG_LIBS@ @HACK_LIBS@ $(HACK_POST)
 PNG_LIBS	= $(HACK_PRE) @PNG_LIBS@ @FFMPEG_LIBS@ @HACK_LIBS@ $(HACK_POST)
+PIXBUF_LIBS	= @PIXBUF_LIBS@
 JPEG_LIBS	= @JPEG_LIBS@
 XLOCK_LIBS	= $(HACK_LIBS)
 TEXT_LIBS	= @PTY_LIBS@
@@ -280,7 +282,7 @@ MAKE2 = $(MAKE)
 MAKE2CC = $(MAKE2) CC="$(CC)" CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
 
 default: all
-all: validate_xml $(EXES) $(RETIRED_EXES)
+all: validate_xml $(EXES) $(RETIRED_EXES) libxscreensaver-pixbuf.so
 
 install:   install-program   install-scripts install-xml install-man
 uninstall: uninstall-program uninstall-xml uninstall-man
@@ -299,6 +301,10 @@ install-program:: $(EXES)
 	   echo $(INSTALL_PROGRAM) "$$program" "$$dir/$$program" ;	\
 	        $(INSTALL_PROGRAM) "$$program" "$$dir/$$program" ;	\
 	 done
+
+install-program:: libxscreensaver-pixbuf.so
+	$(INSTALL_DIRS) "$(DESTDIR)$(libdir)"
+	$(INSTALL_PROGRAM) $< "$(DESTDIR)$(libdir)/$<"
 
 install-scripts: $(SCRIPTS) munge-scripts
 	@dir="$(DESTDIR)$(HACKDIR)" ;					\
@@ -564,7 +570,7 @@ GETIMG_OBJS	= xscreensaver-getimage.o \
 		  $(UTILS_BIN)/logo.o $(UTILS_BIN)/minixpm.o \
 		  $(UTILS_BIN)/screenshot.o $(UTILS_BIN)/xmu.o \
 		  $(DRIVER_BIN)/prefs.o $(DT)
-GETIMG_LIBS	= $(LIBS) $(X_LIBS) $(PNG_LIBS) $(JPEG_LIBS) \
+GETIMG_LIBS	= $(LIBS) $(X_LIBS) $(PIXBUF_LIBS) $(JPEG_LIBS) \
 		  $(X_PRE_LIBS) -lXt -lX11 -lXext $(X_EXTRA_LIBS)
 
 # xscreensaver-getimage.o: XScreenSaver_ad.h
@@ -1049,7 +1055,11 @@ xsublim:	xsublim.o	$(HACK_OBJS_1)
 	$(CC_HACK) -o $@ $@.o	$(HACK_OBJS_1) $(HACK_LIBS)
 
 webcollage-helper: webcollage-helper.o
-	$(CC_HACK) -o $@ $@.o	$(PNG_LIBS) $(JPEG_LIBS)
+	$(CC_HACK) -o $@ $@.o	$(HACK_PRE) $(PIXBUF_LIBS) $(JPEG_LIBS) $(HACK_POST)
+
+# What the hacks open to read a file that isn't PNG.
+libxscreensaver-pixbuf.so: $(srcdir)/ximage-loader.c
+	$(CC) -shared -fPIC -DXIMAGE_LIBRARY $(HACK_CFLAGS_BASE) $(LDFLAGS) -Wl,-z,defs -o $@ $< $(PIXBUF_LIBS) -lX11
 
 
 ##############################################################################
