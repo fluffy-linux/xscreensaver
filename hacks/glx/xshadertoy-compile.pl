@@ -122,7 +122,7 @@ sub compile($@) {
 # software for any purpose.  It is provided "as is" without express or 
 # implied warranty.
 
-PATH="$PATH":"$(dirname "$0")"
+PATH="$PATH:${0%/*}"
 exec -a "' . $title . '" \
 xshadertoy "$@" \
 ';
