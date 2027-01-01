@@ -52,8 +52,6 @@ my %disable = (
    'sierpinski'		=> 1,
    'testx11'		=> 2,
    'thornbird'		=> 1,
-   'vidwhacker'		=> 1,
-   'webcollage'		=> 1,
   );
 
 

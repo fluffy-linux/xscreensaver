@@ -393,8 +393,6 @@ XScreenSaver.bourneShell:		/sw/bash/bin/sh
 @GL_KLUDGE@ GL: 				sonar --root				    \n\
 @GL_KLUDGE@ GL: 				stairs --root				    \n\
 				truchet --root				    \n\
--				vidwhacker --root			    \n\
--				webcollage --root			    \n\
 				blaster --root				    \n\
 				bumps --root				    \n\
 				ccurve --root				    \n\
@@ -764,8 +762,6 @@ XScreenSaver.bourneShell:		/sw/bash/bin/sh
 *hacks.universeball.name:   Universe Ball
 *hacks.unknownpleasures.name:Unknown Pleasures
 *hacks.vfeedback.name:      VFeedback
-*hacks.vidwhacker.name:     Vid Whacker
-*hacks.webcollage.name:     Web Collage
 *hacks.whirlwindwarp.name:  Whirlwind Warp
 *hacks.winduprobot.name:    Windup Robot
 *hacks.worldpieces.name:    World Pieces

@@ -136,7 +136,7 @@ SRCS		= xscreensaver-getimage.c \
 		  webcollage-helper-cocoa.m testx11.c marbling.c \
 		  binaryhorizon.c droste.c ffmpeg-out.c ansi-tty.c
 SCRIPTS		= xscreensaver-getimage-file xscreensaver-getimage-video \
-		  xscreensaver-text vidwhacker webcollage
+		  xscreensaver-text
 
 # Programs that are mentioned in XScreenSaver.ad, and that have XML files,
 # but that are not shipped with xscreensaver itself.
@@ -197,8 +197,7 @@ EXES		= attraction blitspin bouboule braid decayscreen deco \
 		  celtic cwaves m6502 abstractile lcdscrub hexadrop \
 		  tessellimage binaryring glitchpeg vfeedback scooter \
 		  marbling binaryhorizon droste \
-		  xscreensaver-getimage @JPEG_EXES@
-JPEG_EXES	= webcollage-helper
+		  xscreensaver-getimage
 
 RETIRED_EXES	= ant bubbles critical flag forest hyperball hypercube laser \
 		  lightning lisa lissie lmorph rotor sphere spiral t3d vines \
