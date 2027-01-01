@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!/sw/perl/bin/perl -w
 # Copyright © 2025-2026 Jamie Zawinski <jwz@jwz.org>
 #
 # Permission to use, copy, modify, distribute, and sell this software and its

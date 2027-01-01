@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!/sw/perl/bin/perl -w
 # vidwhacker, for xscreensaver.  Copyright © 1998-2023 Jamie Zawinski.
 #
 # Permission to use, copy, modify, distribute, and sell this software and its

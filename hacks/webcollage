@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!/sw/perl/bin/perl -w
 #
 # webcollage, Copyright © 1999-2026 Jamie Zawinski <jwz@jwz.org>
 # This program decorates the screen with random images from the web.

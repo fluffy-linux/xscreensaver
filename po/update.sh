@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 
 # syncs the .po files with the version in GNOME CVS.
 # The URL below is updated every ~4 hours.
