@@ -119,7 +119,7 @@ INSTALL_DATA = @INSTALL_DATA@
 # path of the install program.  --jwz.
 # MKINSTALLDIRS = $(top_builddir)/@MKINSTALLDIRS@
 
-MKINSTALLDIRS = @MKINSTALLDIRS@
+MKINSTALLDIRS = @INSTALL_DIRS@
 
 CC = @CC@
 #GENCAT = @GENCAT@
@@ -155,9 +155,11 @@ TARFILES = $(DISTFILES_1) $(POFILES) $(SOURCES)
 POTFILES = \
 # This comment gets stripped out
 
-CATALOGS = @CATALOGS@
-CATOBJEXT = @CATOBJEXT@
-INSTOBJEXT = @INSTOBJEXT@
+# (Configure's @CATALOGS@ is empty: gettext fills it in when it makes this file,
+# and intltool, which makes it anew after that, doesn't.)
+CATALOGS = $(addsuffix .gmo,@ALL_LINGUAS@)
+CATOBJEXT = .gmo
+INSTOBJEXT = .mo
 
 .SUFFIXES:
 .SUFFIXES: .c .o .po .pox .gmo .mo .msg .cat
