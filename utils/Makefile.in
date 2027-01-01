@@ -103,7 +103,9 @@ INSTALL_DIRS	= @INSTALL_DIRS@
 RM		= rm
 
 X_CFLAGS	= @X_CFLAGS@
-PATH_DEFS	= -DDEFAULT_PATH_PREFIX='"@HACKDIR@"'
+# Where to look for the hacks: also a search path, with wildcards.
+HACKPATH	= @HACKDIR@
+PATH_DEFS	= -DDEFAULT_PATH_PREFIX='"$(HACKPATH)"'
 
 INCLUDES_1	= -I$(srcdir) -I..
 INCLUDES	= $(INCLUDES_1) @INCLUDES@

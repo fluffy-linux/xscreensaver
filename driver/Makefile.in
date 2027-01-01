@@ -88,6 +88,8 @@ WAYLAND_GTK_OBJS_1  = $(WAYLAND_DPY_OBJS) $(WAYLAND_IDLE_OBJS) \
 		      $(WAYLAND_DPMS_OBJS)
 
 HACKDIR		= @HACKDIR@
+# Where to look for them: also a search path, with wildcards.
+HACKPATH	= $(HACKDIR)
 HACK_CONF_DIR	= @HACK_CONF_DIR@
 
 CC		= @CC@
@@ -153,7 +155,7 @@ XINERAMA_LIBS	= @XINERAMA_LIBS@
 XINPUT_LIBS	= -lXi
 XML_LIBS	= @XML_LIBS@
 
-DAEMON_DEFS	= -DDEFAULT_PATH_PREFIX='"@HACKDIR@"' -DAD_DIR='"$(AD_DIR)"'
+DAEMON_DEFS	= -DDEFAULT_PATH_PREFIX='"$(HACKPATH)"' -DAD_DIR='"$(AD_DIR)"'
 DAEMON_SRCS	= xscreensaver.c atoms.c clientmsg.c xinput.c prefs.c \
 		  $(WAYLAND_DPY_SRCS) $(WAYLAND_IDLE_SRCS)
 DAEMON_OBJS	= xscreensaver.o atoms.o clientmsg.o xinput.o prefs.o \
@@ -238,7 +240,7 @@ CMD_OBJS	= remote.o xscreensaver-command.o atoms.o clientmsg.o \
 CMD_LIBS	= $(LIBS_PRE) $(XINPUT_LIBS) -lX11 -lXext $(LIBS_POST)
 
 GTK_DEFS	= -DHACK_CONFIGURATION_PATH='"$(HACK_CONF_DIR)"' \
-		  -DDEFAULT_PATH_PREFIX='"@HACKDIR@"' \
+		  -DDEFAULT_PATH_PREFIX='"$(HACKPATH)"' \
 		  -DLOCALEDIR=\"$(localedir)\" \
 		  -I$(ICON_SRC)
 GTK_SRCS	= demo-Gtk.c demo-Gtk-conf.c
@@ -258,7 +260,7 @@ GTK_LIBS	= $(LIBS_PRE) $(XDPMS_LIBS) \
 		  -lXt -lX11 -lXext $(LIBS_POST)
 
 MOTIF_DEFS	= -DHACK_CONFIGURATION_PATH='"$(HACK_CONF_DIR)"' \
-		  -DDEFAULT_PATH_PREFIX='"@HACKDIR@"'
+		  -DDEFAULT_PATH_PREFIX='"$(HACKPATH)"'
 MOTIF_SRCS	= demo-Xm.c demo-Xm-widgets.c
 MOTIF_OBJS	= demo-Xm.o demo-Xm-widgets.o \
 		  exec.o prefs.o prefsw.o dpms.o remote.o \
