@@ -99,7 +99,7 @@ sub pick_grabber() {
     my ($name) = m/^([^ ]+)/;
     push @names, "\"$name\"";
     print STDERR "$progname: looking for $name...\n" if ($verbose > 2);
-    foreach my $dir (split (/:/, $ENV{PATH})) {
+    foreach my $dir (map { glob } split (/:/, $ENV{PATH})) {
       print STDERR "$progname:   checking $dir/$name\n" if ($verbose > 3);
       if (-x "$dir/$name") {
         return $cmd;

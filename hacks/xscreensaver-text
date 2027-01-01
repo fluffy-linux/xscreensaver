@@ -270,7 +270,7 @@ sub which($) {
     return $cmd;
   }
  
- foreach my $dir (split (/:/, $ENV{PATH})) {
+ foreach my $dir (map { glob } split (/:/, $ENV{PATH})) {
     my $cmd2 = "$dir/$cmd";
     print STDERR "$progname:   checking $cmd2\n" if ($verbose > 3);
     return $cmd2 if (-x "$cmd2");

@@ -3032,7 +3032,7 @@ sub image_size($) {
 #
 sub which($) {
   my ($prog) = @_;
-  foreach my $d (split (/:/, $ENV{PATH})) {
+  foreach my $d (map { glob } split (/:/, $ENV{PATH})) {
     my $path = "$d/$prog";
     if (-x $path) {
       return $path;

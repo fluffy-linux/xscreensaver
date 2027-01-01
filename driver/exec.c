@@ -58,6 +58,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <glob.h>
 #include <sys/stat.h>
 
 #ifndef ESRCH
@@ -231,11 +232,9 @@ on_path_p (const char *program)
   struct stat st;
   char *cmd = strdup (program);
   char *token = strchr (cmd, ' ');
-  char *path = 0;
-  int L;
+  const char *path;
 
   if (token) *token = 0;
-  token = 0;
 
   if (strchr (cmd, '/'))
     {
@@ -243,30 +242,21 @@ on_path_p (const char *program)
       goto DONE;
     }
 
+  /* The directories of $PATH may have wildcards, as execvp() reads them. */
   path = getenv("PATH");
-  if (!path || !*path)
-    goto DONE;
-
-  L = strlen (cmd);
-  path = strdup (path);
-  token = strtok (path, ":");
-
-  while (token)
+  if (path && *path)
     {
-      char *p2 = (char *) malloc (strlen (token) + L + 3);
-      strcpy (p2, token);
-      strcat (p2, "/");
-      strcat (p2, cmd);
-      result = (0 == stat (p2, &st));
-      free (p2);
+      glob_t g;
+      char *pattern = (char *) malloc (strlen (path) + strlen (cmd) + 4);
+      sprintf (pattern, "{%s}/%s", path, cmd);
+      result = (0 == glob (pattern, GLOB_PATHS, 0, &g));
       if (result)
-        goto DONE;
-      token = strtok (0, ":");
+        globfree (&g);
+      free (pattern);
     }
 
  DONE:
   free (cmd);
-  if (path) free (path);
   return result;
 }
 
