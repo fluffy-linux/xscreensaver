@@ -304,17 +304,24 @@ static const struct {
 } pixbuf_note = { 4, sizeof(PIXBUF_NOTE), 0x407c0c0a, "FDO", PIXBUF_NOTE };
 
 static XImage *
-pixbuf_ximage (Display *dpy, Visual *visual, const char *filename)
+pixbuf_ximage (Display *dpy, Visual *visual, const char *filename,
+               const unsigned char *image_data, unsigned long data_size)
 {
-  void *library = dlopen (PIXBUF_LIBRARY, RTLD_NOW);
-  XImage *(*load) (Display *, Visual *, const char *) =
-    library ? dlsym (library, "ximage_library_load") : 0;
-  if (!load)
+  static XImage *(*load) (Display *, Visual *, const char *,
+                          const unsigned char *, unsigned long) = 0;
+  static Bool opened_p = False;
+
+  if (!opened_p)
     {
-      fprintf (stderr, "%s: %s isn't PNG: %s\n", progname, filename, dlerror());
-      return 0;
+      void *library = dlopen (PIXBUF_LIBRARY, RTLD_NOW);
+      opened_p = True;
+      if (library)
+        load = dlsym (library, "ximage_library_load");
+      if (!load)
+        fprintf (stderr, "%s: %s isn't PNG: %s\n", progname,
+                 (filename ? filename : "a picture"), dlerror());
     }
-  return load (dpy, visual, filename);
+  return load ? load (dpy, visual, filename, image_data, data_size) : 0;
 }
 
 
@@ -373,7 +380,7 @@ make_ximage (Display *dpy, Visual *visual,
           {
             fclose (fp);
             png_destroy_read_struct (&png_ptr, &info_ptr, &end_info);
-            return pixbuf_ximage (dpy, visual, filename);
+            return pixbuf_ximage (dpy, visual, filename, 0, 0);
           }
         rewind (fp);
       }
@@ -381,6 +388,11 @@ make_ximage (Display *dpy, Visual *visual,
     }
   else
     {
+      if (data_size < 8 || png_sig_cmp (image_data, 0, 8))
+        {
+          png_destroy_read_struct (&png_ptr, &info_ptr, &end_info);
+          return pixbuf_ximage (dpy, visual, 0, image_data, data_size);
+        }
       closure.buf = image_data;
       closure.siz = data_size;
       closure.ptr = 0;
@@ -735,8 +747,9 @@ file_to_ximage (Display *dpy, Visual *visual, const char *filename)
 
 #ifdef XIMAGE_LIBRARY
 XImage *
-ximage_library_load (Display *dpy, Visual *visual, const char *filename)
+ximage_library_load (Display *dpy, Visual *visual, const char *filename,
+                     const unsigned char *image_data, unsigned long data_size)
 {
-  return make_ximage (dpy, visual, filename, 0, 0);
+  return make_ximage (dpy, visual, filename, image_data, data_size);
 }
 #endif
