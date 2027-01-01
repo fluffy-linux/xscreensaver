@@ -186,13 +186,17 @@ GFX_OBJS	= xscreensaver-gfx.o screens.o windows.o subprocs.o \
 		  $(UTILS_BIN)/utf8wc.o \
 		  $(UTILS_BIN)/xshm.o \
 		  $(UTILS_BIN)/aligned_malloc.o \
-		  $(UTILS_BIN)/doubletime.o \
-		  $(GFX_GL_OBJS)
-GFX_GL_OBJS	= @GFX_GL_OBJS@
-GFX_GL_OBJS_1	= $(UTILS_BIN)/visual-gl.o $(UTILS_BIN)/pow2.o
+		  $(UTILS_BIN)/doubletime.o
 GFX_LIBS	= $(LIBS_PRE) $(XFT_LIBS) $(XDPMS_LIBS) $(XINERAMA_LIBS) \
-		  @SAVER_LIBS@ -lXt -lX11 -lXext @GL_LIBS@ \
+		  @SAVER_LIBS@ -lXt -lX11 -lXext \
 		  $(WAYLAND_LIBS) $(LIBS_POST) $(INTL_LIBS)
+
+# The fade by OpenGL: a library that xscreensaver-gfx opens if it is installed,
+# so that the program itself needs no OpenGL.
+FADE_GL_SRCS	= $(srcdir)/fade.c $(UTILS_SRC)/visual-gl.c $(UTILS_SRC)/pow2.c
+FADE_GL_SO	= @GFX_GL_OBJS@
+GFX_GL_OBJS_1	= libxscreensaver-fade-gl.so
+FADE_GL_LIBS	= $(LIBS_PRE) -lXt -lX11 -lXext @GL_LIBS@ $(LIBS_POST)
 
 PWENT_SRCS	= passwd-pwent.c
 PWENT_OBJS	= passwd-pwent.o
@@ -318,7 +322,7 @@ TARFILES	= $(DAEMON_SRCS) $(GFX_SRCS) $(AUTH_SRCS) $(SYSTEMD_SRCS) \
 MAKE2 = $(MAKE)
 MAKE2CC = $(MAKE2) CC="$(CC)" CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
 
-default:: $(EXES) $(UTIL_EXES) $(SETUID_EXES) $(DESKS)
+default:: $(EXES) $(UTIL_EXES) $(SETUID_EXES) $(FADE_GL_SO) $(DESKS)
 all::     default $(DEMO_EXES)
 tests::   $(TEST_EXES)
 
@@ -357,6 +361,14 @@ install-program:: $(UTIL_EXES)
 	    echo $(INSTALL_PROGRAM) "$$exe" "$(DESTDIR)$(HACKDIR)/$$exe" ;    \
 	         $(INSTALL_PROGRAM) "$$exe" "$(DESTDIR)$(HACKDIR)/$$exe" ;    \
 	 done
+
+install-program:: $(FADE_GL_SO)
+	@for so in $(FADE_GL_SO); do					      \
+	  echo $(INSTALL_DIRS) "$(DESTDIR)$(libdir)" ;			      \
+	       $(INSTALL_DIRS) "$(DESTDIR)$(libdir)" ;			      \
+	  echo $(INSTALL_PROGRAM) "$$so" "$(DESTDIR)$(libdir)/$$so" ;	      \
+	       $(INSTALL_PROGRAM) "$$so" "$(DESTDIR)$(libdir)/$$so" ;	      \
+	done
 
 install-program:: $(SETUID_EXES)
 	@inst="$(INSTALL_PROGRAM)" ;					      \
@@ -854,12 +866,6 @@ CC_ALL=$(INCLUDES) $(DEFS) $(CPPFLAGS) $(CFLAGS) $(X_CFLAGS)
 .c.o:
 	$(CC) -c $(CC_ALL) $<
 
-# subprocs takes an extra -D option.
-subprocs.o: subprocs.c
-	$(CC) -c $(CC_ALL) $(SUBP_DEFS) $<
-fade.o: fade.c
-	$(CC) -c $(CC_ALL) $(SUBP_DEFS) $<
-
 # xscreensaver takes an extra -D option.
 xscreensaver.o: xscreensaver.c
 	$(CC) -c $(CC_ALL) $(DAEMON_DEFS) $<
@@ -877,7 +883,11 @@ xscreensaver-gfx.o: XScreenSaver_ad.h
 xscreensaver-gfx.o: xscreensaver-gfx.c
 	$(CC) -c $(CC_ALL) $(GFX_DEFS) $<
 xscreensaver-gfx: $(GFX_OBJS)
-	$(CC) $(LDFLAGS) -o $@ $(GFX_OBJS) $(GFX_LIBS)
+	$(CC) $(LDFLAGS) -Wl,--export-dynamic -o $@ $(GFX_OBJS) $(GFX_LIBS)
+
+# It calls xscreensaver-gfx's functions, which that exports.
+libxscreensaver-fade-gl.so: $(FADE_GL_SRCS)
+	$(CC) -shared -fPIC $(CC_ALL) $(SUBP_DEFS) $(LDFLAGS) -o $@ $(FADE_GL_SRCS) $(FADE_GL_LIBS)
 
 dialog.o: dialog.c
 	$(CC) -c $(CC_ALL) $(AUTH_DEFS) $<
@@ -1143,7 +1153,7 @@ TEST_FADE_OBJS = test-fade.o fade.o atoms.o clientmsg.o xinput.o \
 	$(UTILS_BIN)/logo.o $(UTILS_BIN)/minixpm.o $(UTILS_BIN)/xshm.o \
 	$(UTILS_BIN)/xmu.o $(UTILS_BIN)/aligned_malloc.o \
 	$(UTILS_BIN)/screenshot.o $(UTILS_BIN)/doubletime.o \
-	$(UTILS_BIN)/blurb.o $(GFX_GL_OBJS)
+	$(UTILS_BIN)/blurb.o
 test-fade: $(TEST_FADE_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $(TEST_FADE_OBJS) $(GFX_LIBS)
 

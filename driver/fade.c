@@ -75,6 +75,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <dlfcn.h>
 #include <sys/time.h>
 
 #ifdef HAVE_SYS_WAIT_H
@@ -356,6 +357,44 @@ defer_XDestroyWindow (XtAppContext app, Display *dpy, Window w)
 }
 
 
+#ifndef USE_GL
+
+/* The fade by OpenGL is a library, this file compiled for it: it needn't be
+   installed.  An ELF note names it, for what reads which libraries a program
+   uses: https://uapi-group.org/specifications/specs/elf_dlopen_metadata/
+ */
+# define GL_LIBRARY "libxscreensaver-fade-gl.so"
+# define GL_NOTE "[{\"feature\":\"gl\",\"description\":\"Fading by OpenGL\"," \
+                 "\"priority\":\"suggested\",\"soname\":[\"" GL_LIBRARY "\"]}]"
+
+__attribute__((used, section(".note.dlopen"), aligned(4)))
+static const struct {
+  unsigned int namesz, descsz, type;
+  char name[4];
+  char desc[(sizeof(GL_NOTE) + 3) / 4 * 4];
+} gl_note = { 4, sizeof(GL_NOTE), 0x407c0c0a, "FDO", GL_NOTE };
+
+static __typeof__(&fade_screens)
+gl_fade_screens (void)
+{
+  static Bool opened_p = False;
+  static __typeof__(&fade_screens) function = 0;
+
+  if (!opened_p)
+    {
+      void *library = dlopen (GL_LIBRARY, RTLD_NOW);
+      opened_p = True;
+      if (library)
+        function = (__typeof__(&fade_screens)) dlsym (library, "fade_screens");
+      else if (verbose_p > 1)
+        fprintf (stderr, "%s: no GL fade: %s\n", blurb(), dlerror());
+    }
+  return function;
+}
+
+#endif /* !USE_GL */
+
+
 /* Returns true if canceled by user activity. */
 Bool
 fade_screens (XtAppContext app, Display *dpy,
@@ -368,6 +407,12 @@ fade_screens (XtAppContext app, Display *dpy,
 
   if (nwindows <= 0) return False;
   if (!saver_windows) return False;
+
+# ifndef USE_GL
+  if (gl_fade_screens())
+    return gl_fade_screens() (app, dpy, saver_windows, nwindows, seconds,
+                              out_p, from_desktop_p, closureP);
+# endif
 
   if (!closureP) abort();
   state = (fade_state *) *closureP;
